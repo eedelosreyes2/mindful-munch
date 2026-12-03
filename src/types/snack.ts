@@ -1,4 +1,4 @@
-export type ReasonTag = 'bored' | 'craving' | 'habit' | 'hungry' | 'social' | 'stressed' | 'tired';
+export type ReasonTag = 'bored' | 'craving' | 'fuel' | 'habit' | 'hungry' | 'social' | 'stressed' | 'tired';
 
 export interface Snack {
   id: string;
@@ -10,6 +10,7 @@ export interface Snack {
 export const REASON_TAGS: ReasonTag[] = [
   'bored',
   'craving',
+  'fuel',
   'habit',
   'hungry',
   'social',
@@ -20,6 +21,7 @@ export const REASON_TAGS: ReasonTag[] = [
 export const REASON_LABELS: Record<ReasonTag, string> = {
   bored: 'Bored',
   craving: 'Craving',
+  fuel: 'Fuel',
   habit: 'Habit',
   hungry: 'Hungry',
   social: 'Social',

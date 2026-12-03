@@ -15,7 +15,7 @@ Meaningful design decisions for MindfulMunch, oldest first. Quoted reasons come 
 ## 2026-09-20 — Make the reason tag the core data model, with no nutrition data
 - **Alternatives:** Calorie/macro tracking (MyFitnessPal style); free-text mood journaling.
 - **Why:** "The reason tag (why someone snacked) is the actual product — the food description is just the entry point." The app's description is "no calories, no streaks, no guilt."
-- **Source:** 63ebd08 (`src/types/snack.ts`, `app.json`); `README.md`. The tag set later grew from 5 to 7 (Habit in 2aced7d, Craving in c1f2b8f).
+- **Source:** 63ebd08 (`src/types/snack.ts`, `app.json`); `README.md`. The tag set later grew from 5 to 8 (Habit in 2aced7d, Craving in c1f2b8f, Fuel on 2026-12-02).
 
 ## 2026-09-20 — Store everything locally in AsyncStorage, with no backend
 - **Alternatives:** SQLite (`expo-sqlite`); a hosted backend from the start (Firebase, Supabase).

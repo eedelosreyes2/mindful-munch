@@ -38,6 +38,7 @@ export const lightColors: ThemeColors = {
     social: '#C9A24B',
     habit: '#6B9A8F',
     craving: '#A6616B',
+    fuel: '#7C76AD',
   },
   reasonColorsMuted: {
     hungry: '#E4E9DF',
@@ -47,6 +48,7 @@ export const lightColors: ThemeColors = {
     social: '#F3E9D3',
     habit: '#E1EDE9',
     craving: '#F1DEE1',
+    fuel: '#E3E1EF',
   },
   untaggedColor: '#C7C2B4',
 };
@@ -70,6 +72,7 @@ export const darkColors: ThemeColors = {
     social: '#DCB768',
     habit: '#8FBDB0',
     craving: '#C98A93',
+    fuel: '#A19BD0',
   },
   reasonColorsMuted: {
     hungry: '#333B2E',
@@ -79,6 +82,7 @@ export const darkColors: ThemeColors = {
     social: '#3B331F',
     habit: '#293B37',
     craving: '#3A2830',
+    fuel: '#2E2C3E',
   },
   untaggedColor: '#5C574B',
 };
