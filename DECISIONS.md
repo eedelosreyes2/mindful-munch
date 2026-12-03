@@ -97,6 +97,11 @@ Meaningful design decisions for MindfulMunch, oldest first. Quoted reasons come 
 - **Why:** On a tall desktop window, the pinned "Log it", "+ Log a snack", "Delete this entry" and Settings "Done" sat far from the form. Pinning is there for thumb reach and to stay above the on-screen keyboard, which only touch devices need. The app column is capped at 480px, so width can't tell a phone from a desktop, but `(hover: hover) and (pointer: fine)` can. Onboarding keeps its centered layout, capped at 560px tall on desktop.
 - **Source:** `isDesktopWeb` in `src/theme/layout.ts`; `SnackForm.tsx`, `TodayScreen.tsx`, `EditSnackScreen.tsx`, `SettingsScreen.tsx`, `OnboardingScreen.tsx`
 
+## 2026-12-02 — Rank Recent pills as the latest snack plus the most-logged of the last 30 days, and add type-ahead suggestions
+- **Alternatives:** All-time frequency (the previous ranking, under which a new snack could never break into the top five); purely the five latest distinct snacks; frequency over the last 30 days only. For the picker: a dropdown of past snacks; keeping pills alone.
+- **Why:** "The recent snacks actually don't update." Leading with the latest snack makes a new one appear immediately, and a 30-day window lets old favorites age out while regulars stay. Pills stay because they're one tap. A dropdown adds a tap and hides the options, so type-ahead under the text box covers the rest of the history instead. It floats over the form while the text box is focused rather than pushing the form down. Hidden pills are left out of suggestions too.
+- **Source:** `getQuickSelectTexts()` in `src/storage/snackStorage.ts`; `matchSuggestions()` in `src/components/SnackForm.tsx`; Elijah, in discussion (2026-12-02)
+
 ## Inconsistencies and loose ends
 
 Resolved:

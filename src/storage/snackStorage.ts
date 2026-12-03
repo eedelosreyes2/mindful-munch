@@ -212,6 +212,25 @@ export function getFrequentSnackTexts(snacks: Snack[], limit = 5): string[] {
     .map((entry) => entry.label);
 }
 
+const QUICK_SELECT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+
+// The latest snack leads so a new one appears right away; the rest are the most-logged in the last 30 days.
+export function getQuickSelectTexts(snacks: Snack[], hidden: Set<string>, limit = 5): string[] {
+  const visible = snacks.filter((s) => {
+    const key = s.text.trim().toLowerCase();
+    return key && !hidden.has(key);
+  });
+  if (visible.length === 0) return [];
+
+  const latest = visible.reduce((a, b) => (b.timestamp > a.timestamp ? b : a)).text.trim();
+  const cutoff = Date.now() - QUICK_SELECT_WINDOW_MS;
+  const frequent = getFrequentSnackTexts(
+    visible.filter((s) => s.timestamp >= cutoff),
+    Infinity
+  ).filter((text) => text.toLowerCase() !== latest.toLowerCase());
+  return [latest, ...frequent].slice(0, limit);
+}
+
 export function getSnacksForDay(snacks: Snack[], date: Date): Snack[] {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);

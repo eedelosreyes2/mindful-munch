@@ -18,6 +18,7 @@ import {
   getAllSnacks,
   getFrequentSnackTexts,
   getHiddenQuickSelectTexts,
+  getQuickSelectTexts,
   hideQuickSelectText,
 } from '../storage/snackStorage';
 import SnackForm, { SnackFormValues } from '../components/SnackForm';
@@ -30,14 +31,15 @@ export default function LogScreen({ navigation }: any) {
   const [confirmAnim] = useState(new Animated.Value(0));
   const [showConfirm, setShowConfirm] = useState(false);
   const [quickSelectOptions, setQuickSelectOptions] = useState<string[]>([]);
+  const [suggestionOptions, setSuggestionOptions] = useState<string[]>([]);
 
   const loadQuickSelectOptions = useCallback(() => {
     Promise.all([getAllSnacks(), getHiddenQuickSelectTexts()]).then(([all, hidden]) => {
       const hiddenSet = new Set(hidden);
-      const options = getFrequentSnackTexts(all, 12)
-        .filter((text) => !hiddenSet.has(text.trim().toLowerCase()))
-        .slice(0, 5);
-      setQuickSelectOptions(options);
+      setQuickSelectOptions(getQuickSelectTexts(all, hiddenSet));
+      setSuggestionOptions(
+        getFrequentSnackTexts(all, Infinity).filter((text) => !hiddenSet.has(text.toLowerCase()))
+      );
     });
   }, []);
 
@@ -73,6 +75,7 @@ export default function LogScreen({ navigation }: any) {
         resetAfterSubmit
         quickSelectOptions={quickSelectOptions}
         onRemoveQuickSelectOption={handleRemoveQuickSelectOption}
+        suggestionOptions={suggestionOptions}
         pinSubmit
         contentStyle={[styles.content, { paddingTop: topPadding }]}
         header={

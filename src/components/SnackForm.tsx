@@ -35,6 +35,19 @@ function formatWhen(date: Date): string {
   return `${dayLabel}, ${time}`;
 }
 
+// Matches at the start of the text or of a word come before matches mid-word.
+function matchSuggestions(options: string[], query: string, limit = 4): string[] {
+  const matches = options.filter((option) => {
+    const lower = option.toLowerCase();
+    return lower !== query && lower.includes(query);
+  });
+  const startsWord = (option: string) => {
+    const lower = option.toLowerCase();
+    return lower.startsWith(query) || lower.includes(` ${query}`);
+  };
+  return [...matches.filter(startsWord), ...matches.filter((o) => !startsWord(o))].slice(0, limit);
+}
+
 export interface SnackFormValues {
   text: string;
   reason?: ReasonTag;
@@ -52,6 +65,7 @@ interface Props {
   autoFocus?: boolean;
   quickSelectOptions?: string[];
   onRemoveQuickSelectOption?: (text: string) => void;
+  suggestionOptions?: string[];
   onPickerVisibilityChange?: (visible: boolean) => void;
   header?: React.ReactNode;
   footer?: React.ReactNode;
@@ -70,6 +84,7 @@ export default function SnackForm({
   autoFocus = false,
   quickSelectOptions = [],
   onRemoveQuickSelectOption,
+  suggestionOptions = [],
   onPickerVisibilityChange,
   header,
   footer,
@@ -86,6 +101,25 @@ export default function SnackForm({
   const [isCustomTime, setIsCustomTime] = useState(startWithCustomTime);
   const [activePicker, setActivePicker] = useState<'date' | 'time' | 'datetime' | null>(null);
   const [showReasonPrompt, setShowReasonPrompt] = useState(false);
+  const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
+
+  const query = text.trim().toLowerCase();
+  const suggestions =
+    query && inputFocused && !suggestionsDismissed
+      ? matchSuggestions(suggestionOptions, query)
+      : [];
+
+  const pickText = (option: string) => {
+    Keyboard.dismiss();
+    setText(option);
+    setSuggestionsDismissed(true);
+  };
+
+  const handleChangeText = (value: string) => {
+    setText(value);
+    setSuggestionsDismissed(false);
+  };
 
   useEffect(() => {
     onPickerVisibilityChange?.(activePicker !== null);
@@ -171,12 +205,7 @@ export default function SnackForm({
           <View style={styles.quickSelectRow}>
             {quickSelectOptions.map((option) => (
               <View key={option} style={styles.quickSelectChip}>
-                <TouchableOpacity
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setText(option);
-                  }}
-                >
+                <TouchableOpacity onPress={() => pickText(option)}>
                   <Text style={styles.quickSelectText}>{option}</Text>
                 </TouchableOpacity>
                 {onRemoveQuickSelectOption && (
@@ -194,21 +223,42 @@ export default function SnackForm({
         </>
       )}
 
-      <View style={styles.inputWrapper}>
-        <TextInput
-          style={styles.input}
-          placeholder="Cookie, chips, leftovers…"
-          placeholderTextColor={colors.textMuted}
-          value={text}
-          onChangeText={setText}
-          returnKeyType="done"
-          onSubmitEditing={Platform.OS === 'web' ? handleSubmit : Keyboard.dismiss}
-          autoFocus={autoFocus}
-        />
-        {text.length > 0 && (
-          <TouchableOpacity style={styles.clearButton} onPress={() => setText('')}>
-            <Feather name="x" size={16} color={colors.textMuted} />
-          </TouchableOpacity>
+      <View style={styles.inputBlock}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            style={styles.input}
+            placeholder="Cookie, chips, leftovers…"
+            placeholderTextColor={colors.textMuted}
+            value={text}
+            onChangeText={handleChangeText}
+            returnKeyType="done"
+            onSubmitEditing={Platform.OS === 'web' ? handleSubmit : Keyboard.dismiss}
+            autoFocus={autoFocus}
+            onFocus={() => setInputFocused(true)}
+            // Web blurs the input before a suggestion's press lands, so the list waits a moment to close.
+            onBlur={() => setTimeout(() => setInputFocused(false), 200)}
+            onKeyPress={(e) => {
+              if (e.nativeEvent.key === 'Escape') setSuggestionsDismissed(true);
+            }}
+          />
+          {text.length > 0 && (
+            <TouchableOpacity style={styles.clearButton} onPress={() => setText('')}>
+              <Feather name="x" size={16} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
+        </View>
+        {suggestions.length > 0 && (
+          <View style={styles.suggestionList}>
+            {suggestions.map((option, i) => (
+              <TouchableOpacity
+                key={option}
+                style={[styles.suggestionRow, i > 0 && styles.suggestionRowDivider]}
+                onPress={() => pickText(option)}
+              >
+                <Text style={styles.suggestionText}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         )}
       </View>
 
@@ -386,9 +436,37 @@ function getStyles(colors: ThemeColors) {
       fontSize: 13,
       color: colors.textPrimary,
     },
+    inputBlock: {
+      marginBottom: 32,
+      zIndex: 1,
+    },
     inputWrapper: {
       position: 'relative',
-      marginBottom: 32,
+    },
+    suggestionList: {
+      position: 'absolute',
+      top: '100%',
+      left: 0,
+      right: 0,
+      marginTop: 6,
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.18)',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      overflow: 'hidden',
+    },
+    suggestionRow: {
+      paddingHorizontal: 18,
+      paddingVertical: 12,
+    },
+    suggestionRowDivider: {
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    suggestionText: {
+      fontSize: 15,
+      color: colors.textPrimary,
     },
     input: {
       backgroundColor: colors.surface,
