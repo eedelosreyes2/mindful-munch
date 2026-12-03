@@ -92,6 +92,7 @@ export default function SnackForm({
 
   const openTimePicker = () => {
     Keyboard.dismiss();
+    if (!isCustomTime) setLoggedAt(new Date());
     setActivePicker(Platform.OS === 'android' ? 'date' : 'datetime');
   };
 
@@ -123,7 +124,7 @@ export default function SnackForm({
       await onSubmit({
         text: text.trim(),
         reason: selectedReason,
-        timestamp: loggedAt.getTime(),
+        timestamp: isCustomTime ? loggedAt.getTime() : Date.now(),
       });
     } catch (err) {
       console.error('Failed to save snack', err);
