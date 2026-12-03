@@ -96,11 +96,13 @@ There's no test suite in the repo — type-checking plus trying the change in a 
 
 ## Deploying the web app
 
+Pushing to `main` on GitHub deploys to production automatically, through Vercel's Git integration. Pushes to other branches get preview deployments. To deploy from your machine without pushing:
+
 ```bash
 npx vercel deploy --prod
 ```
 
-This builds with `expo export -p web` on Vercel (see `vercel.json`) and publishes to https://mindfulmunch.vercel.app. `vercel.json` rewrites every path to the app so URLs like `/log` survive a reload; `.vercelignore` keeps the native `ios/` and `android/` folders out of the upload. Pushing to GitHub doesn't deploy on its own unless the repo is connected with `vercel git connect`.
+Either way, Vercel builds with `expo export -p web` (see `vercel.json`) and publishes to https://mindfulmunch.vercel.app. `vercel.json` rewrites every path to the app so URLs like `/log` survive a reload; `.vercelignore` keeps the native `ios/` and `android/` folders out of the upload.
 
 To check a production build locally, `npx expo export -p web` then serve `dist/` with a single-page-app fallback (for example `npx serve -s dist`); `npx expo serve` doesn't fall back, so it 404s on deep links like `/log`.
 

@@ -107,6 +107,11 @@ Meaningful design decisions for MindfulMunch, oldest first. Quoted reasons come 
 - **Why:** "The weekly notification messages aren't very helpful", and Elijah chose "one same, helpful message every time". It names the most common reason, its share of the week's snacks, and when those snacks tended to happen, for example "5 of your 12 snacks this week were tagged Stressed, mostly in the afternoon." Weeks with no tags get a nudge to add a reason. It still never compares volume between weeks. Supersedes the rotation in the 2026-09-22 notification entry.
 - **Source:** `buildInsight()` in `supabase/functions/_shared/insights.ts`; Elijah, in discussion (2026-12-02)
 
+## 2026-12-02 — Deploy the web app on every push to `main`, via Vercel's Git integration
+- **Alternatives:** Keep deploying by hand with `npx vercel deploy --prod`; a GitHub Actions workflow that runs the Vercel CLI with a stored token.
+- **Why:** Pushed changes weren't reaching the live site ("Not seeing the changes deployed"). The Git integration needs no workflow file or token in the repo, and it adds preview deployments for other branches.
+- **Source:** Vercel project settings (Git link to `eedelosreyes2/mindful-munch`, `gitProviderOptions.createDeployments` enabled); `README.md`; Elijah, in discussion (2026-12-02)
+
 ## Inconsistencies and loose ends
 
 Resolved:
