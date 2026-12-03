@@ -102,6 +102,11 @@ Meaningful design decisions for MindfulMunch, oldest first. Quoted reasons come 
 - **Why:** "The recent snacks actually don't update." Leading with the latest snack makes a new one appear immediately, and a 30-day window lets old favorites age out while regulars stay. Pills stay because they're one tap. A dropdown adds a tap and hides the options, so type-ahead under the text box covers the rest of the history instead. It floats over the form while the text box is focused rather than pushing the form down. Hidden pills are left out of suggestions too.
 - **Source:** `getQuickSelectTexts()` in `src/storage/snackStorage.ts`; `matchSuggestions()` in `src/components/SnackForm.tsx`; Elijah, in discussion (2026-12-02)
 
+## 2026-12-02 — Send one fixed weekly insight message instead of rotating three
+- **Alternatives:** Keep rotating three single facts (most common reason, busiest time of day, "most typical day"); pick the most notable of several richer patterns each week, ending with a reflective question.
+- **Why:** "The weekly notification messages aren't very helpful", and Elijah chose "one same, helpful message every time". It names the most common reason, its share of the week's snacks, and when those snacks tended to happen, for example "5 of your 12 snacks this week were tagged Stressed, mostly in the afternoon." Weeks with no tags get a nudge to add a reason. It still never compares volume between weeks. Supersedes the rotation in the 2026-09-22 notification entry.
+- **Source:** `buildInsight()` in `supabase/functions/_shared/insights.ts`; Elijah, in discussion (2026-12-02)
+
 ## Inconsistencies and loose ends
 
 Resolved:
@@ -109,3 +114,7 @@ Resolved:
 - **Accidental nested repo.** The initial commit (63ebd08) tracked a `mindful-munch` submodule pointer with no `.gitmodules`: a leftover clone of this repo's GitHub "Initial commit". It's no longer tracked.
 - **Two weekly insights with different weeks.** The iPhone notification now describes the Sunday–Saturday week that ends when it fires, and opens that week, matching the web push.
 - **Mismatched icons.** The iPhone build now uses the same three-bar icon as the web.
+
+Open:
+
+- **Unused rotation state.** `push_subscriptions.rotation_index` (in `supabase/schema.sql` and the live database) and the iPhone's `weeklyInsight:rotationIndex` storage key are no longer read. They're harmless, but the column could be dropped in a later migration.

@@ -1,6 +1,6 @@
 import webpush from 'web-push';
 import { createClient } from '@supabase/supabase-js';
-import { INSIGHT_COUNT, INSIGHT_TITLE, InsightSnack, pickInsight } from '../_shared/insights.ts';
+import { buildInsight, INSIGHT_TITLE, InsightSnack } from '../_shared/insights.ts';
 
 const SEND_WEEKDAY = 0; // Sunday
 const SEND_HOUR = 18;
@@ -14,7 +14,6 @@ interface Subscription {
   p256dh: string;
   auth: string;
   time_zone: string;
-  rotation_index: number;
   last_sent_week: string | null;
 }
 
@@ -126,7 +125,7 @@ Deno.serve(async (req) => {
       const p = localParts(Date.parse(r.logged_at), sub.time_zone);
       return { hour: p.hour, dayIndex: p.weekday, reason: r.reason };
     });
-    const insight = pickInsight(snacks, capitalize, sub.rotation_index);
+    const insight = buildInsight(snacks, capitalize);
     if (!insight) {
       await supabase.from('push_subscriptions').update({ last_sent_week: week.key }).eq('endpoint', sub.endpoint);
       results[id] = 'nothing logged';
@@ -135,7 +134,7 @@ Deno.serve(async (req) => {
 
     const request = webpush.generateRequestDetails(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ title: INSIGHT_TITLE, body: insight.body, url: OPEN_URL }),
+      JSON.stringify({ title: INSIGHT_TITLE, body: insight, url: OPEN_URL }),
       { TTL: 12 * 60 * 60 }
     );
     const response = await fetch(request.endpoint, {
@@ -148,10 +147,7 @@ Deno.serve(async (req) => {
       await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
       results[id] = 'expired, removed';
     } else if (response.ok) {
-      await supabase
-        .from('push_subscriptions')
-        .update({ last_sent_week: week.key, rotation_index: (insight.usedIndex + 1) % INSIGHT_COUNT })
-        .eq('endpoint', sub.endpoint);
+      await supabase.from('push_subscriptions').update({ last_sent_week: week.key }).eq('endpoint', sub.endpoint);
       results[id] = 'sent';
     } else {
       results[id] = `push failed: ${response.status} ${await response.text()}`;

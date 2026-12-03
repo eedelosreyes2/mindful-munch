@@ -2,11 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { ReasonTag, REASON_LABELS } from '../types/snack';
-import {
-  INSIGHT_COUNT,
-  INSIGHT_TITLE,
-  pickInsight,
-} from '../../supabase/functions/_shared/insights';
+import { buildInsight, INSIGHT_TITLE } from '../../supabase/functions/_shared/insights';
 import { getAllSnacks, getSnacksForWeek, getCurrentWeekStart } from '../storage/snackStorage';
 
 Notifications.setNotificationHandler({
@@ -20,7 +16,6 @@ Notifications.setNotificationHandler({
 
 export const useLastNotificationResponse = Notifications.useLastNotificationResponse;
 
-const ROTATION_KEY = 'weeklyInsight:rotationIndex';
 const SCHEDULED_ID_KEY = 'weeklyInsight:scheduledId';
 export const WEEKLY_INSIGHT_DEEP_LINK = 'week';
 
@@ -40,7 +35,7 @@ function nextSundayAt6pm(): Date {
 // notifications can't regenerate their own content between firings, so this
 // is meant to be called on every app launch — it always cancels whatever was
 // previously scheduled and books a fresh one for the upcoming Sunday using
-// the latest data, rotating which kind of insight gets used each time.
+// the latest data.
 export async function scheduleWeeklyInsightNotification(): Promise<void> {
   try {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
@@ -68,22 +63,19 @@ export async function scheduleWeeklyInsightNotification(): Promise<void> {
     weekStart.setDate(weekStart.getDate() - 7);
     const weekSnacks = getSnacksForWeek(allSnacks, weekStart);
 
-    const rotationRaw = await AsyncStorage.getItem(ROTATION_KEY);
-    const startIndex = rotationRaw ? Number(rotationRaw) % INSIGHT_COUNT : 0;
-    const insight = pickInsight(
+    const insight = buildInsight(
       weekSnacks.map((s) => {
         const at = new Date(s.timestamp);
         return { hour: at.getHours(), dayIndex: at.getDay(), reason: s.reason };
       }),
-      (reason) => REASON_LABELS[reason as ReasonTag],
-      startIndex
+      (reason) => REASON_LABELS[reason as ReasonTag]
     );
     if (!insight) return;
 
     const id = await Notifications.scheduleNotificationAsync({
       content: {
         title: INSIGHT_TITLE,
-        body: insight.body,
+        body: insight,
         data: { deepLink: WEEKLY_INSIGHT_DEEP_LINK },
       },
       trigger: {
@@ -93,10 +85,6 @@ export async function scheduleWeeklyInsightNotification(): Promise<void> {
     });
 
     await AsyncStorage.setItem(SCHEDULED_ID_KEY, id);
-    await AsyncStorage.setItem(
-      ROTATION_KEY,
-      String((insight.usedIndex + 1) % INSIGHT_COUNT)
-    );
   } catch (err) {
     console.error('Failed to schedule weekly insight notification', err);
   }
