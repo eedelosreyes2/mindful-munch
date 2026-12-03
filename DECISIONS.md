@@ -92,6 +92,11 @@ Meaningful design decisions for MindfulMunch, oldest first. Quoted reasons come 
 - **Why:** Both copies agree, so behavior is consistent, and neither alternative is needed for a Sunday-start user. Revisit if someone wants a Monday start.
 - **Source:** `getCurrentWeekStart()` in `src/storage/snackStorage.ts` (TODO), `supabase/functions/weekly-insight/index.ts`; left as-is on Elijah's go-ahead
 
+## 2026-12-02 — Pin bottom actions only on touch devices; follow the content on desktop browsers
+- **Alternatives:** Pin everywhere (the previous behavior); a viewport-width breakpoint; cap the whole app column's height on desktop and keep pinning inside it.
+- **Why:** On a tall desktop window, the pinned "Log it", "+ Log a snack", "Delete this entry" and Settings "Done" sat far from the form. Pinning is there for thumb reach and to stay above the on-screen keyboard, which only touch devices need. The app column is capped at 480px, so width can't tell a phone from a desktop, but `(hover: hover) and (pointer: fine)` can. Onboarding keeps its centered layout, capped at 560px tall on desktop.
+- **Source:** `isDesktopWeb` in `src/theme/layout.ts`; `SnackForm.tsx`, `TodayScreen.tsx`, `EditSnackScreen.tsx`, `SettingsScreen.tsx`, `OnboardingScreen.tsx`
+
 ## Inconsistencies and loose ends
 
 Resolved:

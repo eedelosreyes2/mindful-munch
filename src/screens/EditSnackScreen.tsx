@@ -12,7 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { ThemeColors, useTheme } from '../theme/colors';
-import { useScreenTopPadding } from '../theme/layout';
+import { isDesktopWeb, useScreenTopPadding } from '../theme/layout';
 import { Snack } from '../types/snack';
 import { deleteSnack, getAllSnacks, updateSnack } from '../storage/snackStorage';
 import SnackForm, { SnackFormValues } from '../components/SnackForm';
@@ -71,20 +71,26 @@ export default function EditSnackScreen({ navigation, route }: any) {
     );
   }
 
+  const deleteLink = (
+    <TouchableOpacity onPress={handleDelete}>
+      <Text style={styles.deleteLinkText}>Delete this entry</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={styles.container}>
-      <View
-        style={styles.footer}
-        pointerEvents={pickerOpen ? 'none' : 'auto'}
-        onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-      >
-        <TouchableOpacity onPress={handleDelete}>
-          <Text style={styles.deleteLinkText}>Delete this entry</Text>
-        </TouchableOpacity>
-      </View>
+      {!isDesktopWeb && (
+        <View
+          style={styles.footer}
+          pointerEvents={pickerOpen ? 'none' : 'auto'}
+          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+        >
+          {deleteLink}
+        </View>
+      )}
 
       <KeyboardAvoidingView
-        style={[styles.avoider, { bottom: pickerOpen ? 0 : footerHeight }]}
+        style={[styles.avoider, { bottom: pickerOpen || isDesktopWeb ? 0 : footerHeight }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
@@ -113,6 +119,8 @@ export default function EditSnackScreen({ navigation, route }: any) {
               <TouchableOpacity onPress={() => navigation.goBack()}>
                 <Text style={styles.linkText}>Cancel</Text>
               </TouchableOpacity>
+
+              {isDesktopWeb && <View style={styles.inlineDelete}>{deleteLink}</View>}
             </View>
           </TouchableWithoutFeedback>
         </ScrollView>
@@ -171,6 +179,9 @@ function getStyles(colors: ThemeColors) {
       color: colors.textSecondary,
       fontSize: 15,
       textAlign: 'center',
+    },
+    inlineDelete: {
+      marginTop: 40,
     },
     deleteLinkText: {
       color: colors.danger,

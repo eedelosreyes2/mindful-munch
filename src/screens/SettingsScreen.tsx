@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch } from 'react-native';
 import { ThemeColors, ThemePreference, useTheme, useThemeSettings } from '../theme/colors';
-import { useScreenTopPadding } from '../theme/layout';
+import { isDesktopWeb, useScreenTopPadding } from '../theme/layout';
 import { exportSnacks } from '../storage/exportSnacks';
 import { isImportAvailable, pickAndImportSnacks } from '../storage/importSnacks';
 import SegmentedControl from '../components/SegmentedControl';
@@ -93,6 +93,12 @@ export default function SettingsScreen({ navigation }: any) {
     }
   };
 
+  const doneButton = (
+    <TouchableOpacity style={styles.doneButton} onPress={() => navigation.goBack()}>
+      <Text style={styles.doneText}>Done</Text>
+    </TouchableOpacity>
+  );
+
   return (
     <View style={[styles.container, { paddingTop: topPadding }]}>
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
@@ -181,11 +187,11 @@ export default function SettingsScreen({ navigation }: any) {
         >
           <Text style={styles.rowText}>View onboarding</Text>
         </TouchableOpacity>
+
+        {isDesktopWeb && doneButton}
       </ScrollView>
 
-      <TouchableOpacity style={styles.doneButton} onPress={() => navigation.goBack()}>
-        <Text style={styles.doneText}>Done</Text>
-      </TouchableOpacity>
+      {!isDesktopWeb && doneButton}
     </View>
   );
 }

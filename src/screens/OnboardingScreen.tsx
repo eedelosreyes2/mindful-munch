@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeColors, useTheme } from '../theme/colors';
-import { getAppWidth } from '../theme/layout';
+import { getAppWidth, isDesktopWeb } from '../theme/layout';
 import { isCloudSyncAvailable, signInWithGoogle } from '../lib/auth';
 import { notify } from '../lib/notify';
 
@@ -113,38 +113,40 @@ export default function OnboardingScreen({ navigation, route }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.viewport} {...panResponder.panHandlers}>
-        <Animated.View style={[styles.track, { transform: [{ translateX: drag }] }]}>
-          {SLIDES.map((slide, i) => (
-            <View key={i} style={[styles.pane, { width: paneWidth }]}>
-              <Text style={styles.text}>{slide}</Text>
-            </View>
-          ))}
-        </Animated.View>
-      </View>
-
-      <View style={styles.footer}>
-        <View style={styles.dots}>
-          {SLIDES.map((_, i) => (
-            <View
-              key={i}
-              style={[styles.dot, i === step && styles.dotActive]}
-            />
-          ))}
+    <View style={styles.screen}>
+      <View style={[styles.container, isDesktopWeb && styles.containerDesktop]}>
+        <View style={styles.viewport} {...panResponder.panHandlers}>
+          <Animated.View style={[styles.track, { transform: [{ translateX: drag }] }]}>
+            {SLIDES.map((slide, i) => (
+              <View key={i} style={[styles.pane, { width: paneWidth }]}>
+                <Text style={styles.text}>{slide}</Text>
+              </View>
+            ))}
+          </Animated.View>
         </View>
-        <TouchableOpacity style={styles.button} onPress={handleNext}>
-          <Text style={styles.buttonText}>
-            {isLast ? (viewOnly ? 'Done' : 'Get started') : 'Next'}
-          </Text>
-        </TouchableOpacity>
-        {isCloudSyncAvailable && !viewOnly && (
-          <TouchableOpacity style={styles.signInLink} onPress={handleSignIn}>
-            <Text style={styles.signInText}>
-              Already have an account? <Text style={styles.signInEmphasis}>Sign in</Text>
+
+        <View style={styles.footer}>
+          <View style={styles.dots}>
+            {SLIDES.map((_, i) => (
+              <View
+                key={i}
+                style={[styles.dot, i === step && styles.dotActive]}
+              />
+            ))}
+          </View>
+          <TouchableOpacity style={styles.button} onPress={handleNext}>
+            <Text style={styles.buttonText}>
+              {isLast ? (viewOnly ? 'Done' : 'Get started') : 'Next'}
             </Text>
           </TouchableOpacity>
-        )}
+          {isCloudSyncAvailable && !viewOnly && (
+            <TouchableOpacity style={styles.signInLink} onPress={handleSignIn}>
+              <Text style={styles.signInText}>
+                Already have an account? <Text style={styles.signInEmphasis}>Sign in</Text>
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -152,10 +154,17 @@ export default function OnboardingScreen({ navigation, route }: any) {
 
 function getStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: {
+    screen: {
       flex: 1,
       backgroundColor: colors.background,
+      justifyContent: 'center',
+    },
+    container: {
+      flex: 1,
       justifyContent: 'space-between',
+    },
+    containerDesktop: {
+      maxHeight: 560,
     },
     viewport: {
       flex: 1,

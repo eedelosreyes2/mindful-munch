@@ -18,6 +18,7 @@ import DateTimePicker, { DateTimePickerEvent } from './DateTimePicker';
 import { Feather } from '@expo/vector-icons';
 import { ThemeColors, useTheme } from '../theme/colors';
 import { notify } from '../lib/notify';
+import { isDesktopWeb } from '../theme/layout';
 import { REASON_TAGS, REASON_LABELS, ReasonTag } from '../types/snack';
 
 function formatWhen(date: Date): string {
@@ -322,6 +323,13 @@ export default function SnackForm({
   );
 
   if (pinSubmit) {
+    const actions = (
+      <View style={isDesktopWeb ? styles.inlineActions : styles.pinnedActions}>
+        {submitButton}
+        {footer}
+      </View>
+    );
+
     return (
       <View style={styles.pinnedRoot}>
         <ScrollView
@@ -335,11 +343,9 @@ export default function SnackForm({
               {fields}
             </>
           )}
+          {isDesktopWeb && actions}
         </ScrollView>
-        <View style={styles.pinnedActions}>
-          {submitButton}
-          {footer}
-        </View>
+        {!isDesktopWeb && actions}
         {reasonPrompt}
       </View>
     );
@@ -473,6 +479,9 @@ function getStyles(colors: ThemeColors) {
       paddingHorizontal: 24,
       paddingTop: 12,
       paddingBottom: 32,
+    },
+    inlineActions: {
+      paddingTop: 12,
     },
     submitButtonDisabled: {
       opacity: 0.35,

@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { ThemeColors, useTheme } from '../theme/colors';
-import { getAppWidth, useScreenTopPadding } from '../theme/layout';
+import { getAppWidth, isDesktopWeb, useScreenTopPadding } from '../theme/layout';
 import { REASON_LABELS, REASON_TAGS, Snack } from '../types/snack';
 import {
   getAllSnacks,
@@ -398,6 +398,13 @@ export default function TodayScreen({ navigation, route }: any) {
 
   const dayLabel = formatDayLabel(displayedDay, dayOffset);
   const listHeadingText = dayOffset <= 1 ? `${dayLabel}'s log` : `Log for ${dayLabel}`;
+  const listSectionStyle = [styles.listSection, !isDesktopWeb && styles.listSectionFill];
+
+  const logMoreButton = (
+    <TouchableOpacity style={styles.logMoreButton} onPress={() => navigation.goBack()}>
+      <Text style={styles.logMoreText}>+ Log a snack</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.container}>
@@ -506,7 +513,7 @@ export default function TodayScreen({ navigation, route }: any) {
         </View>
 
         {viewMode === 'today' ? (
-          <View style={styles.listSection}>
+          <View style={listSectionStyle}>
             <Text style={styles.listHeading}>{listHeadingText}</Text>
             <ListBody>
               {displayedDaySnacks.length === 0 && (
@@ -533,13 +540,13 @@ export default function TodayScreen({ navigation, route }: any) {
             </ListBody>
           </View>
         ) : (
-          <View style={styles.listSection} />
+          <View style={listSectionStyle} />
         )}
+
+        {isDesktopWeb && logMoreButton}
       </PageBody>
 
-      <TouchableOpacity style={styles.logMoreButton} onPress={() => navigation.goBack()}>
-        <Text style={styles.logMoreText}>+ Log a snack</Text>
-      </TouchableOpacity>
+      {!isDesktopWeb && logMoreButton}
     </View>
   );
 }
@@ -628,9 +635,11 @@ function getStyles(colors: ThemeColors) {
     color: colors.textPrimary,
   },
   listSection: {
-    flex: 1,
     paddingHorizontal: 24,
     paddingTop: 20,
+  },
+  listSectionFill: {
+    flex: 1,
   },
   listHeading: {
     fontSize: 16,
